@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_admin') }}{% endblock %}
+
+{% block content %}
+<section>
+  <div class="section-head">
+    <h1>{{ t('admin_title') }}</h1>
+    <a class="btn btn-ghost-dark" href="{{ url_for('admin_logout') }}">{{ t('logout') }}</a>
+  </div>
+
+  <div class="counter-strip counter-strip-4">
+    <div class="counter"><strong>{{ counts.total }}</strong><span>{{ t('counter_total') }}</span></div>
+    <div class="counter"><strong>{{ counts.pending }}</strong><span>{{ t('chip_pending') }}</span></div>
+    <div class="counter"><strong>{{ counts.collected }}</strong><span>{{ t('chip_collected') }}</span></div>
+    <div class="counter counter-highlight"><strong>{{ counts.delivered }}</strong><span>{{ t('chip_delivered') }}</span></div>
+  </div>
+
+  <h2 class="list-title">{{ t('admin_all_donations', n=donations|length) }}</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th><th>{{ t('th_donor') }}</th><th>{{ t('th_item') }}</th><th>{{ t('th_area') }}</th><th>{{ t('th_slot') }}</th><th>{{ t('th_status') }}</th><th>{{ t('th_change') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in donations %}
+        <tr>
+          <td>{{ d.id }}</td>
+          <td>{{ d.donor_name }}<br><small>{{ d.mobile }}</small></td>
+          <td>
+            {% set photo = d.photo if d.photo else item_images.get(d.item_type, 'img/kambal-1.jpg') %}
+            <img class="admin-thumb" src="{{ photo if photo.startswith('http') else url_for('static', filename=photo) }}" alt="">
+            {{ item_label(d.item_type) }}{% if d.quantity > 1 %} × {{ d.quantity }}{% endif %}<br><small>{{ condition_label(d.condition) }}{% if d.size %} · {{ d.size }}{% endif %}</small>
+          </td>
+          <td>{{ d.area }}</td>
+          <td>{{ slot_label(d.slot) }}</td>
+          <td><span class="badge badge-{{ d.status }}">{{ status_labels[d.status] }}</span></td>
+          <td>
+            <form method="post" action="{{ url_for('admin_donation_status', donation_id=d.id) }}" class="inline-form">
+              <select name="status" aria-label="{{ t('status_choose_aria') }}">
+                {% for s in statuses %}
+                  <option value="{{ s }}" {% if d.status == s %}selected{% endif %}>{{ status_labels[s] }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-small btn-primary">{{ t('save_btn') }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="list-title">{{ t('nav_needs') }} ({{ needs|length }})</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>{{ t('th_name_org') }}</th><th>{{ t('th_need_item') }}</th><th>{{ t('th_area') }}</th><th>{{ t('th_mobile') }}</th><th>{{ t('th_remove') }}</th></tr>
+      </thead>
+      <tbody>
+        {% for n in needs %}
+        <tr>
+          <td>{{ n.id }}</td>
+          <td>{{ n.name }}</td>
+          <td>{{ n.item_needed }} × {{ n.quantity }}</td>
+          <td>{{ n.area }}</td>
+          <td>{{ n.mobile }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin_need_delete', need_id=n.id) }}"
+                  onsubmit="return confirm({{ t('confirm_delete')|tojson }});">
+              <button type="submit" class="btn btn-small btn-danger">{{ t('delete_btn') }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

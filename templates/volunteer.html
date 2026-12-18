@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_volunteer') }}{% endblock %}
+
+{% macro pickup_row(d, action, button_text, button_class) %}
+<article class="card pickup-card">
+  {% set photo = d.photo if d.photo else item_images.get(d.item_type, 'img/kambal-1.jpg') %}
+  <img class="pickup-thumb" src="{{ photo if photo.startswith('http') else url_for('static', filename=photo) }}"
+       alt="{{ t('photo_alt', item=item_label(d.item_type)) }}">
+  <div class="pickup-main">
+    <div class="card-head">
+      <h3>{{ item_label(d.item_type) }}{% if d.quantity > 1 %} × {{ d.quantity }}{% endif %}</h3>
+      <span class="badge badge-{{ d.status }}">{{ status_labels[d.status] }}</span>
+    </div>
+    <p class="card-meta">
+      {% if d.size %}{{ t('size_label') }}: {{ d.size }} · {% endif %}{{ t('condition_label') }}: {{ condition_label(d.condition) }}
+    </p>
+    <p class="card-meta">👤 {{ d.donor_name }} · 📞 <a href="tel:{{ d.mobile }}">{{ d.mobile }}</a></p>
+    <p class="card-meta">📍 {{ d.area }}{% if d.address %} — {{ d.address }}{% endif %}</p>
+    <p class="card-meta">🕐 {{ t('pickup_label') }}: {{ slot_label(d.slot) }}</p>
+  </div>
+  {% if action %}
+    <form method="post" action="{{ url_for(action, donation_id=d.id) }}">
+      <button type="submit" class="btn {{ button_class }}">{{ button_text }}</button>
+    </form>
+  {% endif %}
+</article>
+{% endmacro %}
+
+{% block content %}
+<section>
+  <h1>{{ t('vol_title') }}</h1>
+  <p class="page-intro">{{ t('vol_intro')|safe }}</p>
+
+  <div class="counter-strip counter-strip-small">
+    <div class="counter"><strong>{{ counts.pending }}</strong><span>{{ t('chip_pending') }}</span></div>
+    <div class="counter"><strong>{{ counts.collected }}</strong><span>{{ t('chip_collected') }}</span></div>
+    <div class="counter counter-highlight"><strong>{{ counts.delivered }}</strong><span>{{ t('chip_delivered') }}</span></div>
+  </div>
+
+  <h2 class="list-title">{{ t('vol_pending_title', n=pending|length) }}</h2>
+  {% if pending %}
+    <div class="pickup-list">
+      {% for d in pending %}
+        {{ pickup_row(d, 'volunteer_collect', t('btn_collect'), 'btn-primary') }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">{{ t('vol_pending_empty') }}</p>
+  {% endif %}
+
+  <h2 class="list-title">{{ t('vol_collected_title', n=collected|length) }}</h2>
+  {% if collected %}
+    <div class="pickup-list">
+      {% for d in collected %}
+        {{ pickup_row(d, 'volunteer_deliver', t('btn_deliver'), 'btn-success') }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">{{ t('vol_collected_empty') }}</p>
+  {% endif %}
+
+  {% if delivered %}
+    <h2 class="list-title">{{ t('vol_delivered_title') }}</h2>
+    <div class="pickup-list">
+      {% for d in delivered %}
+        {{ pickup_row(d, None, '', '') }}
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

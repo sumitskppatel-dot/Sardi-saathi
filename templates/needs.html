@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_needs') }}{% endblock %}
+
+{% block content %}
+<section>
+  <h1>{{ t('nav_needs') }}</h1>
+  <p class="page-intro">{{ t('needs_intro') }}</p>
+  <p class="kind-note">🤝 {{ t('no_phone_note') }}</p>
+
+  <div class="two-col">
+    <form class="form-card" method="post" action="{{ url_for('needs') }}">
+      <h2 class="form-title">{{ t('need_form_title') }}</h2>
+
+      <label>
+        {{ t('need_name') }} *
+        <input type="text" name="name" required maxlength="100"
+               placeholder="{{ t('need_name_ph') }}" value="{{ form.get('name', '') }}">
+      </label>
+
+      <div class="form-row">
+        <label>
+          {{ t('need_item') }} *
+          <input type="text" name="item_needed" required maxlength="100"
+                 placeholder="{{ t('need_item_ph') }}" value="{{ form.get('item_needed', '') }}">
+        </label>
+        <label>
+          {{ t('need_qty') }} *
+          <input type="number" name="quantity" required min="1" max="10000"
+                 value="{{ form.get('quantity', '1') }}">
+        </label>
+      </div>
+
+      <label>
+        {{ t('need_area') }} *
+        <input type="text" name="area" required maxlength="100"
+               placeholder="{{ t('need_area_ph') }}" value="{{ form.get('area', '') }}">
+      </label>
+
+      <label>
+        {{ t('need_mobile') }} *
+        <input type="tel" name="mobile" required inputmode="numeric" maxlength="13"
+               placeholder="{{ t('f_mobile_ph') }}" value="{{ form.get('mobile', '') }}">
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-big btn-block">{{ t('need_submit') }}</button>
+    </form>
+
+    <div>
+      <h2 class="form-title">{{ t('needs_list_title') }}</h2>
+      {% if needs %}
+        <div class="need-list">
+          {% for n in needs %}
+            <article class="card need-card">
+              <div class="card-head">
+                <h3>{{ n.item_needed }}</h3>
+                <span class="qty-badge">{{ t('need_qty_badge', n=n.quantity) }}</span>
+              </div>
+              <p class="card-meta">🙏 {{ n.name }}</p>
+              <p class="card-meta">📍 {{ n.area }}</p>
+              <p class="card-meta">📞 <a href="tel:{{ n.mobile }}">{{ n.mobile }}</a></p>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">
+          <p>{{ t('needs_empty') }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% from "_card.html" import donation_card with context %}
+{% block title %}{{ t('nav_home') }}{% endblock %}
+
+{% block content %}
+{# ---- Khoj (search) ---- #}
+<form class="searchbar" method="get" action="{{ url_for('donations') }}" role="search">
+  <svg class="searchbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+  <input type="search" name="q" placeholder="{{ t('search_ph') }}"
+         aria-label="{{ t('search_aria') }}" autocomplete="off">
+  <button type="submit" class="btn btn-primary searchbar-btn">{{ t('search_btn') }}</button>
+</form>
+
+{# ---- Cheez ke hisaab se chuno (category tiles) ---- #}
+<nav class="cat-row" aria-label="{{ t('cat_aria') }}">
+  {% for item in item_types %}
+    <a class="cat-tile" href="{{ url_for('donations', item=item) }}">
+      <span class="cat-thumb"><img src="{{ url_for('static', filename=item_images[item]) }}" alt=""></span>
+      <span class="cat-label">{{ item_label(item).split(' (')[0] }}</span>
+    </a>
+  {% endfor %}
+</nav>
+
+<section class="hero">
+  <div class="hero-snow" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <p class="hero-kicker">{{ t('hero_kicker') }}</p>
+  <h1>{{ t('hero_title_1') }}<br>{{ t('hero_title_2') }}</h1>
+  <p class="hero-text">{{ t('hero_text') }}</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary btn-big" href="{{ url_for('donate') }}">{{ t('nav_donate') }}</a>
+    <a class="btn btn-ghost btn-big" href="{{ url_for('needs') }}">{{ t('hero_needs_btn') }}</a>
+  </div>
+  <ul class="trust-row">
+    <li>{{ t('trust_pickup') }}</li>
+    <li>{{ t('trust_free') }}</li>
+    <li>{{ t('trust_quick') }}</li>
+  </ul>
+</section>
+
+{# ---- Chauda banner ---- #}
+<section class="banner-strip">
+  <div class="banner-text">
+    <strong>{{ t('banner_title') }}</strong>
+    <span>{{ t('banner_text') }}</span>
+  </div>
+  <a class="btn banner-btn" href="{{ url_for('donate') }}">{{ t('banner_btn') }}</a>
+</section>
+
+<section class="counter-strip" aria-label="{{ t('counter_aria') }}">
+  <div class="counter">
+    <strong>{{ counts.total }}</strong>
+    <span>{{ t('counter_listed') }}</span>
+  </div>
+  <div class="counter">
+    <strong>{{ counts.collected }}</strong>
+    <span>{{ t('chip_collected') }}</span>
+  </div>
+  <div class="counter counter-highlight">
+    <strong>{{ counts.delivered }}</strong>
+    <span>{{ t('counter_delivered_home') }}</span>
+  </div>
+</section>
+
+<section class="how">
+  <h2>{{ t('how_title') }}</h2>
+  <div class="steps">
+    <div class="step">
+      <span class="step-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2.2 0 3.7 1.2 5.8 3.4C14.1 6.2 15.6 5 17.8 5c3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21z"/></svg>
+      </span>
+      <span class="step-num">1</span>
+      <h3>{{ t('step1_title') }}</h3>
+      <p>{{ t('step1_text') }}</p>
+    </div>
+    <div class="step">
+      <span class="step-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+      </span>
+      <span class="step-num">2</span>
+      <h3>{{ t('step2_title') }}</h3>
+      <p>{{ t('step2_text') }}</p>
+    </div>
+    <div class="step">
+      <span class="step-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+      <span class="step-num">3</span>
+      <h3>{{ t('step3_title') }}</h3>
+      <p>{{ t('step3_text') }}</p>
+    </div>
+  </div>
+  <p class="kind-note kind-note-center">🤝 {{ t('no_phone_short') }}</p>
+</section>
+
+<section class="recent">
+  <div class="section-head">
+    <h2>{{ t('recent_title') }}</h2>
+    <a class="see-all" href="{{ url_for('donations') }}">{{ t('see_all') }}</a>
+  </div>
+  {% if recent %}
+    <div class="card-grid">
+      {% for d in recent %}
+        {{ donation_card(d, status_labels) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">{{ t('recent_empty') }}</p>
+  {% endif %}
+</section>
+
+{% if needs_preview %}
+<section class="needs-strip">
+  <div class="section-head">
+    <h2>{{ t('needs_strip_title') }}</h2>
+    <a class="see-all" href="{{ url_for('needs') }}">{{ t('see_board') }}</a>
+  </div>
+  <div class="need-preview-row">
+    {% for n in needs_preview %}
+      <article class="card need-card need-preview-card">
+        <div class="card-head">
+          <h3>{{ n.item_needed }}</h3>
+          <span class="qty-badge">× {{ n.quantity }}</span>
+        </div>
+        <p class="card-meta">🙏 {{ n.name }}</p>
+        <p class="card-meta">📍 {{ n.area }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="cta-band">
+  <h2>{{ t('cta_title') }}</h2>
+  <p>{{ t('cta_text') }}</p>
+  <a class="btn btn-primary btn-big" href="{{ url_for('donate') }}">{{ t('cta_btn') }}</a>
+</section>
+{% endblock %}

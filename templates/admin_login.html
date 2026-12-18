@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_login_title') }}{% endblock %}
+
+{% block content %}
+<section class="form-page form-page-narrow">
+  <h1>{{ t('admin_login_title') }}</h1>
+  <p class="page-intro">{{ t('admin_login_intro') }}</p>
+
+  <form class="form-card" method="post" action="{{ url_for('admin_login') }}">
+    <label>
+      {{ t('username_label') }}
+      <input type="text" name="username" required autocomplete="username" placeholder="admin">
+    </label>
+    <label>
+      {{ t('password_label') }}
+      <input type="password" name="password" required autocomplete="current-password" placeholder="{{ t('password_ph') }}">
+    </label>
+    <button type="submit" class="btn btn-primary btn-big btn-block">{{ t('login_btn') }}</button>
+  </form>
+</section>
+{% endblock %}

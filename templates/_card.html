@@ -1,0 +1,19 @@
+{% macro donation_card(d, status_labels) %}
+<article class="card donation-card">
+  {% set photo = d.photo if d.photo else item_images.get(d.item_type, 'img/kambal-1.jpg') %}
+  <div class="card-photo-wrap">
+    <img class="card-photo" src="{{ photo if photo.startswith('http') else url_for('static', filename=photo) }}"
+         alt="{{ t('photo_alt', item=item_label(d.item_type)) }}">
+    <span class="badge badge-{{ d.status }} badge-on-photo">{{ status_labels[d.status] }}</span>
+  </div>
+  <div class="card-body">
+    <h3>{{ item_label(d.item_type) }}{% if d.quantity > 1 %} × {{ d.quantity }}{% endif %}</h3>
+    <p class="card-meta">
+      {% if d.size %}{{ t('size_label') }}: {{ d.size }} · {% endif %}{{ t('condition_label') }}: {{ condition_label(d.condition) }}
+    </p>
+    <p class="card-meta">📍 {{ d.area }}</p>
+    <p class="card-meta">🕐 {{ t('pickup_label') }}: {{ slot_label(d.slot) }}</p>
+    <p class="card-donor">{{ t('donor_line', name=d.donor_name) }}</p>
+  </div>
+</article>
+{% endmacro %}

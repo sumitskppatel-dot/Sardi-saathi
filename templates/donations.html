@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_card.html" import donation_card with context %}
+{% block title %}{{ t('nav_donations') }}{% endblock %}
+
+{% block content %}
+<section>
+  <div class="section-head">
+    <h1>{{ t('nav_donations') }}</h1>
+    <a class="btn btn-primary" href="{{ url_for('donate') }}">+ {{ t('nav_donate') }}</a>
+  </div>
+  <p class="page-intro">
+    {{ t('donations_intro', total=counts.total, pending=counts.pending, collected=counts.collected, delivered=counts.delivered) }}
+  </p>
+
+  <form class="searchbar searchbar-page" method="get" action="{{ url_for('donations') }}" role="search">
+    <svg class="searchbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t('search_ph') }}"
+           aria-label="{{ t('search_aria') }}" autocomplete="off">
+    {% if active_status %}<input type="hidden" name="status" value="{{ active_status }}">{% endif %}
+    {% if active_item %}<input type="hidden" name="item" value="{{ active_item }}">{% endif %}
+    <button type="submit" class="btn btn-primary searchbar-btn">{{ t('search_btn') }}</button>
+  </form>
+
+  {% if q or active_item %}
+    <p class="active-filter">
+      {% if active_item %}{{ t('filter_item') }} <strong>{{ item_label(active_item) }}</strong>{% endif %}
+      {% if q %}{{ t('filter_search') }} <strong>“{{ q }}”</strong>{% endif %}
+      {{ t('filter_found', n=donations|length) }}
+      <a href="{{ url_for('donations', status=active_status) if active_status else url_for('donations') }}">{{ t('filter_clear') }}</a>
+    </p>
+  {% endif %}
+
+  <div class="filter-row">
+    <a class="chip {% if not active_status %}chip-active{% endif %}"
+       href="{{ url_for('donations', item=active_item, q=q) }}">{{ t('chip_all') }} ({{ counts.total }})</a>
+    <a class="chip {% if active_status == 'pending' %}chip-active{% endif %}"
+       href="{{ url_for('donations', status='pending', item=active_item, q=q) }}">{{ t('chip_pending') }} ({{ counts.pending }})</a>
+    <a class="chip {% if active_status == 'collected' %}chip-active{% endif %}"
+       href="{{ url_for('donations', status='collected', item=active_item, q=q) }}">{{ t('chip_collected') }} ({{ counts.collected }})</a>
+    <a class="chip {% if active_status == 'delivered' %}chip-active{% endif %}"
+       href="{{ url_for('donations', status='delivered', item=active_item, q=q) }}">{{ t('chip_delivered') }} ({{ counts.delivered }})</a>
+  </div>
+
+  {% if donations %}
+    <div class="card-grid">
+      {% for d in donations %}
+        {{ donation_card(d, status_labels) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">
+      <p>{{ t('empty_search') }}</p>
+      <p><a class="btn btn-primary" href="{{ url_for('donate') }}">{{ t('empty_search_btn') }}</a></p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

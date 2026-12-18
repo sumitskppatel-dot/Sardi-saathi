@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_donate') }}{% endblock %}
+
+{% block content %}
+<section class="form-page">
+  <h1>{{ t('nav_donate') }}</h1>
+  <p class="page-intro">{{ t('donate_intro') }}</p>
+
+  <form class="form-card" method="post" enctype="multipart/form-data" action="{{ url_for('donate') }}">
+    <label>
+      {{ t('f_name') }} *
+      <input type="text" name="donor_name" required maxlength="80"
+             placeholder="{{ t('f_name_ph') }}" value="{{ form.get('donor_name', '') }}">
+    </label>
+
+    <label>
+      {{ t('f_mobile') }} *
+      <input type="tel" name="mobile" required inputmode="numeric" maxlength="13"
+             placeholder="{{ t('f_mobile_ph') }}" value="{{ form.get('mobile', '') }}">
+      <small>{{ t('f_mobile_help') }}</small>
+    </label>
+
+    <div class="form-row">
+      <label>
+        {{ t('f_item') }} *
+        <select name="item_type" required>
+          <option value="">{{ t('choose') }}</option>
+          {% for item in item_types %}
+            <option value="{{ item }}" {% if form.get('item_type') == item %}selected{% endif %}>{{ item_label(item) }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        {{ t('f_size') }}
+        <input type="text" name="size" maxlength="30"
+               placeholder="{{ t('f_size_ph') }}" value="{{ form.get('size', '') }}">
+      </label>
+    </div>
+
+    <div class="form-row">
+      <label>
+        {{ t('f_condition') }} *
+        <select name="condition" required>
+          <option value="">{{ t('choose') }}</option>
+          {% for c in conditions %}
+            <option value="{{ c }}" {% if form.get('condition') == c %}selected{% endif %}>{{ condition_label(c) }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        {{ t('f_qty') }} *
+        <input type="number" name="quantity" required min="1" max="500"
+               value="{{ form.get('quantity', '1') }}">
+      </label>
+    </div>
+
+    <label>
+      {{ t('f_area') }} *
+      <input type="text" name="area" required maxlength="100"
+             placeholder="{{ t('f_area_ph') }}" value="{{ form.get('area', '') }}">
+    </label>
+
+    <label>
+      {{ t('f_address') }}
+      <textarea name="address" rows="2" maxlength="300"
+                placeholder="{{ t('f_address_ph') }}">{{ form.get('address', '') }}</textarea>
+    </label>
+
+    <fieldset class="slot-fieldset">
+      <legend>{{ t('f_slot') }} *</legend>
+      <div class="slot-options">
+        {% for slot in slots %}
+          <label class="slot-option">
+            <input type="radio" name="slot" value="{{ slot }}" required
+                   {% if form.get('slot') == slot %}checked{% endif %}>
+            <span>{{ slot_label(slot) }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <label>
+      {{ t('f_photo') }}
+      <input type="file" name="photo" accept="image/png,image/jpeg,image/webp,image/gif">
+      <small>{{ t('f_photo_help') }}</small>
+    </label>
+
+    <button type="submit" class="btn btn-primary btn-big btn-block">{{ t('donate_submit') }}</button>
+  </form>
+</section>
+{% endblock %}

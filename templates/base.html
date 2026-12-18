@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="{{ html_lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sardi Saathi{% endblock %} — {{ t('title_suffix') }}</title>
+  <meta name="description" content="{{ t('meta_desc') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2.2 0 3.7 1.2 5.8 3.4C14.1 6.2 15.6 5 17.8 5c3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21z"/></svg>
+      </span>
+      <span class="brand-text">Sardi Saathi<small>{{ t('tagline') }}</small></span>
+    </a>
+    <nav class="topnav">
+      <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">{{ t('nav_home') }}</a>
+      <a href="{{ url_for('donate') }}" class="{% if request.endpoint in ('donate', 'donate_success') %}active{% endif %}">{{ t('nav_donate') }}</a>
+      <a href="{{ url_for('donations') }}" class="{% if request.endpoint == 'donations' %}active{% endif %}">{{ t('nav_donations') }}</a>
+      <a href="{{ url_for('needs') }}" class="{% if request.endpoint == 'needs' %}active{% endif %}">{{ t('nav_needs') }}</a>
+      <a href="{{ url_for('volunteer') }}" class="{% if request.endpoint == 'volunteer' %}active{% endif %}">{{ t('nav_volunteer') }}</a>
+      <a href="{{ url_for('admin') }}" class="{% if request.endpoint and request.endpoint.startswith('admin') %}active{% endif %}">{{ t('nav_admin') }}</a>
+    </nav>
+    {# Bhasha badalne ka button — har page par, hamesha dikhta hai #}
+    <form class="lang-switch" method="get" action="{{ url_for('set_language') }}">
+      <input type="hidden" name="next" value="{{ request.full_path }}">
+      <label class="lang-switch-label">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+        <select name="code" aria-label="{{ t('lang_aria') }}" onchange="this.form.submit()">
+          {% for code, name, _html in languages %}
+            <option value="{{ code }}" {% if code == lang %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </form>
+  </header>
+
+  {% if show_lang_chooser %}
+  {# Pehli baar aane par bhasha chunne ka box. Bina chune band karne par
+     Hinglish rehti hai aur box dobara nahi aata (cookie lag jaati hai). #}
+  <div class="lang-overlay" role="dialog" aria-modal="true" aria-label="Apni bhasha chunein / Choose your language">
+    <div class="lang-modal">
+      <a class="lang-close" href="{{ url_for('set_language', code='hinglish', next='/') }}"
+         aria-label="Band karo / Close">✕</a>
+      <p class="lang-modal-mark" aria-hidden="true">🧣</p>
+      <h2>Apni bhasha chunein</h2>
+      <p class="lang-modal-sub">Choose your language</p>
+      <div class="lang-grid">
+        {% for code, name, _html in languages %}
+          <a class="lang-btn" href="{{ url_for('set_language', code=code, next='/') }}">{{ name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p><strong>Sardi Saathi</strong> — {{ t('footer_line') }}</p>
+    <p class="footer-small">{{ t('footer_small') }}</p>
+    <nav class="footer-links" aria-label="{{ t('footer_nav_aria') }}">
+      <a href="{{ url_for('home') }}">{{ t('nav_home') }}</a>
+      <a href="{{ url_for('donate') }}">{{ t('nav_donate') }}</a>
+      <a href="{{ url_for('donations') }}">{{ t('nav_donations') }}</a>
+      <a href="{{ url_for('needs') }}">{{ t('nav_needs') }}</a>
+      <a href="{{ url_for('volunteer') }}">{{ t('nav_volunteer') }}</a>
+    </nav>
+  </footer>
+
+  <nav class="bottomnav">
+    <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <span>{{ t('nav_home') }}</span>
+    </a>
+    <a href="{{ url_for('donate') }}" class="{% if request.endpoint in ('donate', 'donate_success') %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2.2 0 3.7 1.2 5.8 3.4C14.1 6.2 15.6 5 17.8 5c3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21z"/></svg>
+      <span>{{ t('nav_donate_short') }}</span>
+    </a>
+    <a href="{{ url_for('needs') }}" class="{% if request.endpoint == 'needs' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      <span>{{ t('nav_needs_short') }}</span>
+    </a>
+    <a href="{{ url_for('volunteer') }}" class="{% if request.endpoint == 'volunteer' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      <span>{{ t('nav_volunteer') }}</span>
+    </a>
+    <a href="{{ url_for('admin') }}" class="{% if request.endpoint and request.endpoint.startswith('admin') %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+      <span>{{ t('nav_admin') }}</span>
+    </a>
+  </nav>
+</body>
+</html>

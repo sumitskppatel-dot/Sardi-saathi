@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t('success_title') }}{% endblock %}
+
+{% block content %}
+<section class="form-page">
+  <div class="success-box">
+    <div class="success-tick" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <h1>{{ t('thanks', name=d.donor_name) }}</h1>
+    <p class="page-intro">{{ t('success_intro') }}</p>
+
+    {% set photo = d.photo if d.photo else item_images.get(d.item_type, 'img/kambal-1.jpg') %}
+    <img class="success-photo" src="{{ photo if photo.startswith('http') else url_for('static', filename=photo) }}"
+         alt="{{ t('photo_alt', item=item_label(d.item_type)) }}">
+
+    <dl class="summary">
+      <div><dt>{{ t('sum_what') }}</dt><dd>{{ item_label(d.item_type) }}{% if d.quantity > 1 %} × {{ d.quantity }}{% endif %}{% if d.size %} ({{ d.size }}){% endif %}</dd></div>
+      <div><dt>{{ t('condition_label') }}</dt><dd>{{ condition_label(d.condition) }}</dd></div>
+      <div><dt>{{ t('sum_area') }}</dt><dd>{{ d.area }}{% if d.address %} — {{ d.address }}{% endif %}</dd></div>
+      <div><dt>{{ t('sum_time') }}</dt><dd>{{ slot_label(d.slot) }}</dd></div>
+      <div><dt>{{ t('sum_mobile') }}</dt><dd>{{ d.mobile }}</dd></div>
+      <div><dt>{{ t('sum_status') }}</dt><dd><span class="badge badge-{{ d.status }}">{{ status_labels[d.status] }}</span></dd></div>
+    </dl>
+
+    <div class="next-steps">
+      <h2>{{ t('next_title') }}</h2>
+      <ol>
+        <li>{{ t('next1', mobile=d.mobile)|safe }}</li>
+        <li>{{ t('next2', slot=slot_label(d.slot))|safe }}</li>
+        <li>{{ t('next3') }}</li>
+      </ol>
+    </div>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('donations') }}">{{ t('see_donations_btn') }}</a>
+      <a class="btn btn-ghost-dark" href="{{ url_for('home') }}">{{ t('go_home_btn') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
